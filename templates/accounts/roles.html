@@ -1,0 +1,12 @@
+{% extends "app_base.html" %}
+{% block page_title %}Roles{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="breadcrumbs"><a href="{% url 'accounts:settings' %}">Settings</a></div><h1>Roles & permissions</h1></div></div>
+<p class="muted small">Roles are stored per school in the database. Editing roles and creating custom roles is planned (see FEATURE_TRACKER).</p>
+{% for role in roles %}
+<div class="card">
+  <h3>{{ role.name }} {% if role.is_system %}<span class="badge">System</span>{% endif %}</h3>
+  <div class="perm-chips">{% for p in role.permissions.all %}<span class="badge" title="{{ p.description }}">{{ p.code }}</span>{% empty %}<span class="muted small">No permissions</span>{% endfor %}</div>
+</div>
+{% endfor %}
+{% endblock %}

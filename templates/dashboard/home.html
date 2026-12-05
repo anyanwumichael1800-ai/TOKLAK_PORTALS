@@ -1,0 +1,53 @@
+{% extends "app_base.html" %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Welcome, {{ request.user.full_name|default:request.user.email }}</h1>
+    <p class="muted">{{ request.school.name }} · {{ request.membership.role.name }}</p>
+  </div>
+</div>
+
+{% if show_people %}
+<div class="grid grid-4" style="margin-bottom:1rem">
+  <div class="card kpi"><div class="label">Active members</div><div class="value">{{ member_total }}</div></div>
+  <div class="card kpi"><div class="label">Pending invitations</div><div class="value">{{ pending_invites }}</div></div>
+  {% for name, n in role_counts|slice:":2" %}
+  <div class="card kpi"><div class="label">{{ name }}</div><div class="value">{{ n }}</div></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Quick actions</h2>
+    <div class="toolbar">
+      {% for label, url_name in quick_actions %}<a class="btn" href="{% url url_name %}">{{ label }}</a>{% endfor %}
+    </div>
+    {% if show_people and role_counts %}
+    <h3 style="margin-top:1rem">Members by role</h3>
+    <table class="table"><tbody>
+      {% for name, n in role_counts %}<tr><td>{{ name }}</td><td style="text-align:right">{{ n }}</td></tr>{% endfor %}
+    </tbody></table>
+    {% endif %}
+  </div>
+  {% if recent_activity is not None %}
+  <div class="card">
+    <h2>Recent activity</h2>
+    {% if recent_activity %}
+    <ul class="activity">
+      {% for e in recent_activity %}
+      <li><strong>{{ e.summary|default:e.action }}</strong><br><span class="muted small">{{ e.actor_email|default:"system" }} · {{ e.created_at|timesince }} ago</span></li>
+      {% endfor %}
+    </ul>
+    <p class="small" style="margin-top:.5rem"><a href="{% url 'accounts:audit_log' %}">Full audit log →</a></p>
+    {% else %}<div class="empty">No activity yet.</div>{% endif %}
+  </div>
+  {% else %}
+  <div class="card">
+    <h2>What's coming</h2>
+    <p class="muted">Results, attendance, messages, fees and activities will appear here as each module is built. Modules marked with a phase in the menu are not available yet.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

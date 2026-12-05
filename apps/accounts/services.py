@@ -34,6 +34,22 @@ def sync_permissions():
     return codes
 
 
+def sync_system_roles():
+    """Additive upgrade for existing schools: give each system role any template
+    permission it is missing (e.g. after a new module ships). Never removes a
+    permission, so schools' own adjustments survive. Returns count added."""
+    perms = {p.code: p for p in Permission.objects.all()}
+    added = 0
+    for key, tmpl in ROLE_TEMPLATES.items():
+        wanted = {perms[c].pk for c in tmpl["permissions"] if c in perms}
+        for role in Role.objects.filter(key=key, is_system=True).prefetch_related("permissions"):
+            missing = wanted - {p.pk for p in role.permissions.all()}
+            if missing:
+                role.permissions.add(*missing)
+                added += len(missing)
+    return added
+
+
 def create_system_roles(school):
     sync_permissions()
     perms = {p.code: p for p in Permission.objects.all()}
@@ -131,7 +147,13 @@ def accept_invitation(user, invitation, *, request=None):
         raise MembershipError("This invitation was sent to a different email address.")
     if not inv.school.is_active:
         raise MembershipError("This school is not currently active.")
-    m = _add_membership(user, inv.school, inv.role.key)
+    existing = Membership.objects.filter(user=user, school=inv.school, status=Membership.ACTIVE).first()
+    if existing is not None and (inv.guardian_id or inv.student_id):
+        # e.g. a teacher who is also a parent here: keep their role, just link the record.
+        m = existing
+    else:
+        m = _add_membership(user, inv.school, inv.role.key)
+    _link_invited_record(user, inv)
     inv.accepted_at = timezone.now()
     inv.save(update_fields=["accepted_at", "updated_at"])
     audit.record("invitation.accepted", request=request, actor=user, school=inv.school, target=m,
@@ -139,18 +161,54 @@ def accept_invitation(user, invitation, *, request=None):
     return m
 
 
-def create_invitation(*, actor_membership, email, role, request=None):
-    _require(actor_membership, "users.manage")
-    if role.school_id != actor_membership.school_id:
+def _link_invited_record(user, inv):
+    """Attach the new login to the guardian/student record the invitation was for."""
+    from apps.familylink.models import Guardian
+    from apps.students.models import Student
+
+    if inv.guardian_id:
+        g = Guardian.objects.select_for_update().get(pk=inv.guardian_id, school=inv.school)
+        if g.user_id and g.user_id != user.pk:
+            raise MembershipError("This guardian record is already linked to another account.")
+        if Guardian.objects.filter(school=inv.school, user=user).exclude(pk=g.pk).exists():
+            raise MembershipError("Your account is already linked to a different guardian record here. "
+                                  "Ask the school to merge them.")
+        g.user = user
+        g.save(update_fields=["user", "updated_at"])
+    if inv.student_id:
+        s = Student.objects.select_for_update().get(pk=inv.student_id, school=inv.school)
+        if s.user_id and s.user_id != user.pk:
+            raise MembershipError("This student record is already linked to another account.")
+        s.user = user
+        s.save(update_fields=["user", "updated_at"])
+
+
+def create_invitation(*, actor_membership, email, role, request=None, guardian=None, student=None,
+                      required_perm="users.manage"):
+    _require(actor_membership, required_perm)
+    school = actor_membership.school
+    if role.school_id != school.pk:
         raise MembershipError("Unknown role.")
     if role.key in (HEAD_ROLE, ADMIN_ROLE):
         raise MembershipError("Admins join through the admin invite link, which only the Head Admin holds.")
+    if guardian is not None and (guardian.school_id != school.pk or guardian.user_id):
+        raise MembershipError("This guardian already has a login, or belongs to another school.")
+    if student is not None and (student.school_id != school.pk or student.user_id):
+        raise MembershipError("This student already has a login, or belongs to another school.")
     email = email.strip().lower()
-    if Membership.objects.filter(school=actor_membership.school, user__email__iexact=email,
-                                 status=Membership.ACTIVE).exists():
+    if not email:
+        raise MembershipError("An email address is needed to send an invitation.")
+    if guardian is None and student is None and Membership.objects.filter(
+            school=school, user__email__iexact=email, status=Membership.ACTIVE).exists():
         raise MembershipError("That person is already a member of this school.")
-    inv = Invitation.objects.create(school=actor_membership.school, email=email, role=role,
-                                    invited_by=actor_membership.user)
+    # Only one open invitation per record/email: revoke older pending ones.
+    pending = Invitation.objects.filter(school=school, accepted_at__isnull=True, revoked_at__isnull=True)
+    if guardian is not None:
+        pending.filter(guardian=guardian).update(revoked_at=timezone.now())
+    elif student is not None:
+        pending.filter(student=student).update(revoked_at=timezone.now())
+    inv = Invitation.objects.create(school=school, email=email, role=role,
+                                    invited_by=actor_membership.user, guardian=guardian, student=student)
     audit.record("invitation.created", request=request, school=actor_membership.school, target=inv,
                  summary=f"Invited {email} as {role.name}")
     return inv

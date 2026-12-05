@@ -12,7 +12,15 @@ Acceptance criteria met: see FEATURE_TRACKER.md. Remaining Phase A items moved t
 4. HTMX for member actions (no full page reloads).
 5. Session list / "log out other devices".
 
-## Sprint 3 — Phase B Student & Family Core
+## Sprint 2 — Phase B Student & Family Core ✅
+Delivered (see FEATURE_TRACKER). Deployment and email verification moved to Sprint 3 because they need the owner's Render/Supabase/Resend accounts.
+
+## Sprint 3 — deploy + Phase C start
+1. Deploy (DEPLOYMENT.md) once accounts are ready; smoke-test on Render.
+2. Email verification, custom-role editor, guardian merge tool, re-adding removed members.
+3. Phase C: academic years & terms (configurable), classes (migrate `current_class`), subjects, teacher assignments → restrict teachers to their classes.
+
+## (Original Sprint 3 plan, now done)
 Data model first (DATABASE_DESIGN.md "Next"): `students`, `families`, `guardians`, `guardian_relationships` (with custody flags), `enrollments` stub.
 Workflows: register student (single / family), link verified guardian, add second child, child switcher, parent and student portals, Student 360 page.
 Tests: guardian can see only linked children; custody restriction blocks a guardian; cross-school student id → 404.

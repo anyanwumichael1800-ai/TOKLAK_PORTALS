@@ -5,7 +5,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.accounts import services
-from apps.accounts.models import Invitation, Membership, Role, User
+from apps.accounts.models import Membership, Role, User
 from apps.core.models import AuditLog
 from apps.navigation.registry import MODULES
 from apps.tenants.middleware import SESSION_KEY

@@ -17,6 +17,13 @@
 - **Parents cannot self-register**; invitations are single-use, email-bound, expire in 7 days.
 - **No third-party scripts** at runtime (Alpine.js vendored).
 
+## Children's data (Phase B)
+- A guardian sees a child only if: their guardian record is linked to their login **in this school**, the school has **verified** them, the link is **active**, and it is **not custody-restricted**. One function (`familylink/access.py`) decides this; every portal view uses it.
+- The selected child is re-validated on every request, so ending a link, removing verification or adding a custody restriction takes effect on the next page load.
+- Parents cannot self-register or self-verify; accepting an admission never verifies a guardian.
+- Teachers can see the student directory but not guardian contacts, addresses or family details.
+- Custody restrictions require a written note; verification records method, who and when; all are audited.
+
 ## Credential rotation
 1. Create the new key at the provider.
 2. Update it in Render → Environment → Save (service restarts).

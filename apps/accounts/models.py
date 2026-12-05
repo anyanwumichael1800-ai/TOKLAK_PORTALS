@@ -141,6 +141,11 @@ class Invitation(TimeStampedModel):
     role = models.ForeignKey(Role, on_delete=models.CASCADE, related_name="invitations")
     token = models.CharField(max_length=64, unique=True, default=_invite_token)
     invited_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    # When set, accepting the invitation links the new login to this record.
+    guardian = models.ForeignKey("familylink.Guardian", null=True, blank=True, on_delete=models.CASCADE,
+                                 related_name="invitations")
+    student = models.ForeignKey("students.Student", null=True, blank=True, on_delete=models.CASCADE,
+                                related_name="invitations")
     expires_at = models.DateTimeField(default=_invite_expiry)
     accepted_at = models.DateTimeField(null=True, blank=True)
     revoked_at = models.DateTimeField(null=True, blank=True)

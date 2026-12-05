@@ -53,6 +53,8 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.tenants",
     "apps.accounts",
+    "apps.students",
+    "apps.familylink",
     "apps.navigation",
     "apps.dashboard",
     "apps.platform_admin",

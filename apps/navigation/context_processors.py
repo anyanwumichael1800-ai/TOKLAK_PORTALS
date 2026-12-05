@@ -5,6 +5,26 @@ from apps.accounts.models import Membership
 from .registry import BUILT, GROUPS, MODULES
 
 
+def _personal_items(request, group, current):
+    """Entries that come from who you ARE in this school (a linked guardian or
+    student record), not from your role, e.g. a teacher whose child attends."""
+    from types import SimpleNamespace
+
+    from apps.familylink.access import guardian_record, own_student_record
+
+    m = request.membership
+    out = []
+    if group == "Community" and not m.has_perm("familylink.view") and guardian_record(request.user, request.school):
+        url = reverse("familylink:portal")
+        out.append({"module": SimpleNamespace(icon="⌂", name="My children", phase=""), "url": url,
+                    "ready": True, "active": current.startswith(url)})
+    if group == "Overview" and own_student_record(request.user, request.school):
+        url = reverse("students:me")
+        out.append({"module": SimpleNamespace(icon="☺", name="My record", phase=""), "url": url,
+                    "ready": True, "active": current.startswith(url)})
+    return out
+
+
 def navigation(request):
     membership = getattr(request, "membership", None)
     if membership is None:
@@ -22,6 +42,7 @@ def navigation(request):
                 "active": current.startswith(url) if url != "/" else current == "/",
                 "built": m.status == BUILT,
             })
+        items.extend(_personal_items(request, group, current))
         if items:
             groups.append({"name": group, "items": items})
     other_schools = (Membership.objects.filter(user=request.user, status=Membership.ACTIVE)

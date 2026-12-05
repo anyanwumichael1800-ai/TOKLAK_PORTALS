@@ -42,10 +42,10 @@ MODULES = (
            ("Academic years", "Terms", "Classes", "Subjects", "Curriculum", "Lesson plans", "Timetable",
             "Assignments", "Homework", "Learning materials", "Online learning", "Exams", "Assessments",
             "Grading", "Results", "Report cards", "Academic progress", "Academic analytics"), icon="✎"),
-    Module("students", "Students", "Learning", "B", PLANNED,
+    Module("students", "Students", "Learning", "B", PARTIAL,
            ("Student directory", "Admissions", "Enrollment", "Student 360", "Profiles", "Documents",
             "Attendance", "Behavior", "Discipline", "Welfare", "Activities", "Transfers", "Graduation",
-            "Alumni records", "Search"), icon="☺"),
+            "Alumni records", "Search"), url_name="students:list", icon="☺"),
     Module("teachers_staff", "Teachers & Staff", "Learning", "C", PLANNED,
            ("Staff directory", "Teacher profiles", "Departments", "Assignments", "Timetables",
             "Staff attendance", "Leave", "Contracts", "Documents", "Performance", "Communication",
@@ -58,11 +58,11 @@ MODULES = (
            ("Dashboard", "Books", "Categories", "Catalog", "Loans", "Returns", "Reservations", "Overdue",
             "Fines", "Digital resources", "Members", "Reports"), icon="▤"),
     # Community
-    Module("familylink", "FamilyLink", "Community", "B", PLANNED,
+    Module("familylink", "FamilyLink", "Community", "B", PARTIAL,
            ("Family directory", "Family profiles", "Parent accounts", "Guardian accounts",
             "Family registration", "Single-student registration", "Multiple children", "Child switching",
             "Family invitations", "Guardian verification", "Custody restrictions", "Guardian access controls",
-            "Family notifications", "Family history"), icon="⌂"),
+            "Family notifications", "Family history"), url_name="familylink:home", icon="⌂"),
     Module("school_connect", "School Connect", "Community", "D", PLANNED,
            ("Inbox", "Direct messages", "Class groups", "School groups", "Parent-teacher conversations",
             "Announcements", "Attachments", "Voice notes", "Read receipts", "Search", "Moderation",
@@ -159,6 +159,9 @@ ACTION_PERMISSIONS = {
     "join.teacher_code": "View and rotate the teacher join code",
     "join.admin_link": "View and rotate the admin invite link",
     "integrations.view": "View integration status for the school",
+    "students.manage": "Register and edit students; run admissions",
+    "familylink.manage": "Manage families, guardians and guardian links",
+    "guardians.verify": "Verify a guardian's identity",
 }
 
 
@@ -191,7 +194,8 @@ ROLE_TEMPLATES = {
         "name": "Principal / Head Teacher",
         "permissions": _BASE + _views("academics", "students", "teachers_staff", "attendance",
                                       "classroom_activity", "events", "reports", "school_connect",
-                                      "familylink") + ("audit.view", "roles.view"),
+                                      "familylink") + ("audit.view", "roles.view", "students.manage",
+                                                       "familylink.manage", "guardians.verify"),
     },
     "teacher": {
         "name": "Teacher",

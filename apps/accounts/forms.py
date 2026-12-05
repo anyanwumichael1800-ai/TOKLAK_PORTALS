@@ -58,8 +58,10 @@ class TeacherCodeForm(forms.Form):
 class SchoolProfileForm(forms.ModelForm):
     class Meta:
         model = School
-        fields = ["name", "motto", "email", "phone", "address", "state", "country", "primary_color", "timezone"]
+        fields = ["name", "motto", "email", "phone", "address", "state", "country", "primary_color", "timezone",
+                  "admission_number_prefix"]
         widgets = {"primary_color": forms.TextInput(attrs={"type": "color"})}
+        help_texts = {"admission_number_prefix": 'Optional, e.g. "KMC/" gives KMC/2026/0001. Affects new students only.'}
 
 
 class ProfileForm(forms.ModelForm):

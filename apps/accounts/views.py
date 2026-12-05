@@ -17,7 +17,7 @@ from apps.core.audit import _client_ip
 from apps.core.email import send_email
 from apps.core.integrations import all_statuses
 from apps.core.models import AuditLog
-from apps.tenants.middleware import clear_active_school, set_active_school
+from apps.tenants.middleware import set_active_school
 from apps.tenants.models import School
 
 from . import services

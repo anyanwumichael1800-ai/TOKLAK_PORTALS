@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 — 2026-12-05 — Sprint 2: Phase B Student & Family Core
+- New apps: `students` (students, admissions) and `familylink` (families, guardians, guardian links, access rules).
+- Admission numbers: per-school prefix + year + locked sequence; manual numbers allowed and checked.
+- Registration with optional guardian; sibling detection by email or Nigerian-normalised phone (no duplicate guardians).
+- Admissions workflow: record, review, accept (creates student + guardian link) or reject with reason.
+- Student 360 page; status changes; student portal login invitations.
+- FamilyLink: family directory, guardian records, verification (method + who/when), per-link access flags, custody restrictions, ending links with history.
+- Parent portal with child switching (validated on every request); student "My record" portal.
+- Invitations can target a guardian or student record; teacher-parents keep their staff role.
+- `sync_permissions` now also adds new permissions to existing schools' system roles (never removes).
+- Dashboard: student, admissions and verification KPIs; parent and student cards.
+- Fix: verification and student edits save only their own fields (a stale save could have unlinked a login).
+- 95 automated tests (SQLite + Postgres 16).
+
 ## 0.1.0 — 2026-12-05 — Sprint 1: Phase A Foundation
 - New Django project: core, tenants, accounts, navigation, dashboard, platform_admin apps.
 - Multi-tenant schools with server-verified tenant resolution and school switching.

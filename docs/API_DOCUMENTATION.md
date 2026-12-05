@@ -33,4 +33,28 @@ Server-rendered HTML endpoints. All POSTs need a CSRF token. "Perm" is the permi
 | GET | `/platform/` · `/platform/schools/` · `/platform/schools/<id>/` · `/platform/audit/` | platform admin | Super Admin Console |
 | POST | `/platform/schools/<id>/status/` | platform admin | Suspend / reactivate |
 
+### Phase B
+
+| Method | Path | Perm | Purpose |
+|---|---|---|---|
+| GET | `/app/students/` | `students.view` | Directory (search, status filter) |
+| GET/POST | `/app/students/new/` | `students.manage` | Register student (+ optional guardian; `?family=<id>`) |
+| GET | `/app/students/<id>/` | `students.view` | Student 360 (guardian/family details need `students.manage` or `familylink.manage`) |
+| GET/POST | `/app/students/<id>/edit/` | `students.manage` | Edit |
+| POST | `/app/students/<id>/status/` | `students.manage` | Change status |
+| POST | `/app/students/<id>/link-guardian/` | `familylink.manage` | Link existing/new guardian |
+| POST | `/app/students/<id>/invite/` | `students.manage` | Student portal invitation |
+| GET | `/app/students/me/` | linked student | Student's own record |
+| GET | `/app/students/admissions/` · `new/` · `<id>/` | `students.manage` | Admissions list / record / review-accept-reject |
+| GET | `/app/familylink/` | staff or guardian | Routes to staff directory or parent portal |
+| GET | `/app/familylink/my-children/` | guardian | Parent portal |
+| POST | `/app/familylink/my-children/switch/` | guardian | Switch child (validated) |
+| GET/POST | `/app/familylink/families/` · `new/` · `<id>/` | `familylink.manage` | Families; add guardian to family |
+| GET/POST | `/app/familylink/guardians/` · `<id>/` | `familylink.manage` | Guardians; edit details |
+| POST | `/app/familylink/guardians/<id>/verify/` | `guardians.verify` | Verify / remove verification |
+| POST | `/app/familylink/guardians/<id>/add-child/` | `familylink.manage` | Link another child |
+| POST | `/app/familylink/guardians/<id>/invite/` | `familylink.manage` | Parent portal invitation |
+| GET/POST | `/app/familylink/links/<id>/` | `familylink.manage` | Access settings / custody |
+| POST | `/app/familylink/links/<id>/end/` | `familylink.manage` | End link |
+
 A JSON API (for mobile apps, Paystack webhooks, AI tools) will be added under `/api/` when a module needs it, documented here.

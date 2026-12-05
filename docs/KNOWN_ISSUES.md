@@ -11,4 +11,9 @@
 | K7 | Entitlements/subscriptions not built | Navigation is gated by role only, not by plan | Phase F |
 | K8 | Owner cost meter + live-user counter not built | — | After Phase G usage records exist |
 | K9 | Removed members can't be re-added through the join flows | They see "contact the school"; an admin re-add action is needed | Sprint 2 |
-| K10 | 28 of 30 modules are "not yet built" pages | Clearly labelled; no fake buttons | Phases B–J |
+| K11 | Teachers can see the whole student directory (basic fields only) | Should be limited to their classes | Phase C (teacher assignments) |
+| K12 | `current_class` is free text | No class lists, timetables or promotions yet | Phase C replaces it with real classes via a data migration |
+| K13 | No tool to merge duplicate guardians/families created by mistake | Staff must end wrong links by hand | Sprint 3 |
+| K14 | Guardian invitations need an email address | Parents without email can't get a login yet | SMS/WhatsApp invitations in Phase D |
+| K15 | No student photos or documents | — | Needs secure storage (Phase E) |
+| K10 | 24 of 30 modules are "not yet built" pages | Clearly labelled; no fake buttons | Phases B–J |

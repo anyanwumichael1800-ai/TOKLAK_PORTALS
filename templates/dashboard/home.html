@@ -8,14 +8,24 @@
   </div>
 </div>
 
-{% if show_people %}
+{% if show_people or student_total is not None %}
 <div class="grid grid-4" style="margin-bottom:1rem">
-  <div class="card kpi"><div class="label">Active members</div><div class="value">{{ member_total }}</div></div>
-  <div class="card kpi"><div class="label">Pending invitations</div><div class="value">{{ pending_invites }}</div></div>
-  {% for name, n in role_counts|slice:":2" %}
-  <div class="card kpi"><div class="label">{{ name }}</div><div class="value">{{ n }}</div></div>
-  {% endfor %}
+  {% if student_total is not None %}<a class="card kpi door" href="{% url 'students:list' %}"><div class="label">Active students</div><div class="value">{{ student_total }}</div></a>{% endif %}
+  {% if open_applications is not None %}<a class="card kpi door" href="{% url 'students:admissions' %}"><div class="label">Open applications</div><div class="value">{{ open_applications }}</div></a>{% endif %}
+  {% if unverified_guardians is not None %}<a class="card kpi door" href="{% url 'familylink:guardians' %}?v=unverified"><div class="label">Guardians awaiting verification</div><div class="value">{{ unverified_guardians }}</div></a>{% endif %}
+  {% if show_people %}<div class="card kpi"><div class="label">Active members</div><div class="value">{{ member_total }}</div></div>{% endif %}
 </div>
+{% endif %}
+
+{% if is_guardian %}
+<div class="card" style="margin-bottom:1rem">
+  <div class="section-title"><h2>My children</h2><a class="btn btn-sm" href="{% url 'familylink:portal' %}">Open FamilyLink</a></div>
+  {% for c in my_children %}<span class="badge" style="margin-right:.3rem">{{ c.full_name }} · {{ c.current_class|default:"—" }}</span>{% empty %}<p class="small muted" style="margin:0">No children visible yet. The school verifies parents before sharing children's information.</p>{% endfor %}
+</div>
+{% endif %}
+{% if my_student %}
+<div class="card" style="margin-bottom:1rem"><div class="section-title"><h2>{{ my_student.full_name }}</h2><a class="btn btn-sm" href="{% url 'students:me' %}">My record</a></div>
+<p class="small muted" style="margin:0">{{ my_student.current_class|default:"Class not set" }} · <span class="mono">{{ my_student.admission_number }}</span></p></div>
 {% endif %}
 
 <div class="grid grid-2">

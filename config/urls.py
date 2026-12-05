@@ -9,6 +9,8 @@ urlpatterns = [
     path("healthz", core_views.healthz, name="healthz"),
     path("app/", include("apps.dashboard.urls")),
     path("app/m/", include("apps.navigation.urls")),
+    path("app/students/", include("apps.students.urls")),
+    path("app/familylink/", include("apps.familylink.urls")),
     path("accounts/", include("apps.accounts.urls")),
     path("platform/", include("apps.platform_admin.urls")),
 ]

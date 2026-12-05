@@ -24,5 +24,20 @@ Removing a member sets `status=removed` (history preserved); nothing is hard-del
 - Consequential changes inside `transaction.atomic()`; financial records are never edited — use reversal/adjustment rows.
 - Add indexes for every `(school_id, …)` filter used by list pages.
 
-## Next (Phase B draft)
+## Phase B tables (implemented)
+
+| Table | Purpose | Key constraints |
+|---|---|---|
+| `students_student` | Student record; interim free-text `current_class`; optional `family`, optional portal `user` | unique (`school`, `admission_number`); one student record per user per school |
+| `students_application` | Admission application → `student` on acceptance | status submitted/under_review/accepted/rejected |
+| `familylink_family` | Household grouping siblings and guardians | |
+| `familylink_guardian` | Parent/guardian; optional `user`; verification status, method, by, at | one guardian record per user per school |
+| `familylink_guardianrelationship` | Guardian ↔ student link with access flags and `custody_restricted`; ended links kept | at most one **active** link per guardian–student pair |
+
+`tenants_school` gained `admission_number_prefix`, `next_admission_seq`. `accounts_invitation` gained optional `guardian`, `student`.
+
+## Next (Phase C draft)
+`academic_years`, `terms`, `classes` (replace `current_class` text via data migration), `subjects`, `teacher_assignments`, `enrollments`, `attendance_records`.
+
+## Superseded Phase B draft
 `students` (school, admission_no unique per school, names, dob, gender, status) · `families` · `guardians` (optional link to `accounts_user`) · `guardian_relationships` (student, guardian, relationship, is_primary, can_view_results, can_view_fees, custody_restricted, verified_at) · `enrollments` (student, class, academic_year, status).
